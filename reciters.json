@@ -1,0 +1,92 @@
+[
+ {
+  "app_id": "muhammad-luhaidan",
+  "slug": "muhammad-luhaidan",
+  "mp3quran_id": 107,
+  "name_ar": "محمد اللحيدان"
+ },
+ {
+  "app_id": "muhammad-jibreel",
+  "slug": "muhammad-jibreel",
+  "mp3quran_id": 111,
+  "name_ar": "محمد جبريل"
+ },
+ {
+  "app_id": "yousef-shoaey",
+  "slug": "yousef-shoaey",
+  "mp3quran_id": 97,
+  "name_ar": "يوسف الشويعي"
+ },
+ {
+  "app_id": "ahmad-suwailem",
+  "slug": "ahmad-suwailem",
+  "mp3quran_id": 252,
+  "name_ar": "أحمد السويلم"
+ },
+ {
+  "app_id": "mahmoud-rifai",
+  "slug": "mahmoud-rifai",
+  "mp3quran_id": 165,
+  "name_ar": "محمود الرفاعي"
+ },
+ {
+  "app_id": "nasser-asfour",
+  "slug": "nasser-asfour",
+  "mp3quran_id": 248,
+  "name_ar": "ناصر العصفور"
+ },
+ {
+  "app_id": "hatem-fareed-al-waer",
+  "slug": "hatem-waer",
+  "mp3quran_id": 163,
+  "name_ar": "حاتم فريد الواعر"
+ },
+ {
+  "app_id": "bader-al-turki",
+  "slug": "badr-turki",
+  "mp3quran_id": 254,
+  "name_ar": "بدر التركي"
+ },
+ {
+  "app_id": "haitham-al-jadaani",
+  "slug": "haitham-jadani",
+  "mp3quran_id": 255,
+  "name_ar": "هيثم الجدعاني"
+ },
+ {
+  "app_id": "islam-sobhi",
+  "slug": "islam-sobhi",
+  "mp3quran_id": 253,
+  "name_ar": "إسلام صبحي"
+ },
+ {
+  "app_id": "salman-al-otaibi",
+  "slug": "salman-otaibi",
+  "mp3quran_id": 240,
+  "name_ar": "سلمان العتيبي"
+ },
+ {
+  "app_id": "alwaleed-al-shamsan",
+  "slug": "waleed-shamsan",
+  "mp3quran_id": 21188,
+  "name_ar": "الوليد الشمسان"
+ },
+ {
+  "app_id": "abdullah-kamel",
+  "slug": "abdullah-kamel",
+  "mp3quran_id": 267,
+  "name_ar": "عبدالله كامل"
+ },
+ {
+  "app_id": "muhammad-muhaisni",
+  "slug": "muhammad-muhaisni",
+  "mp3quran_id": 108,
+  "name_ar": "محمد المحيسني"
+ },
+ {
+  "app_id": "adel-kalbani",
+  "slug": "adel-kalbani",
+  "mp3quran_id": 160,
+  "name_ar": "عادل الكلباني"
+ }
+]

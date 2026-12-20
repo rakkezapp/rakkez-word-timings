@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Align one reciter's mp3quran surahs with quran-word-align and write per-surah JSON.
+
+Resumable and idempotent: a surah already present in index.json (committed by the merge step)
+or already on disk is skipped, so a failed reciter is re-run alone with the same command and
+only the missing surahs are done again.
+
+  python tools/align_one.py --reciter adel-kalbani
+  python tools/align_one.py --reciter adel-kalbani --surahs 1,2,67
+"""
+import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, time, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+AUDIO = 'https://cdn.mp3quran.net/audio/%s/r1/%03d.mp3'
+UA = {'User-Agent': 'rakkez-align/1.0 (+https://rakkez.app)'}
+
+
+def load_reciter(app_id):
+    for r in json.load(open(os.path.join(ROOT, 'reciters.json'), encoding='utf-8')):
+        if r['app_id'] == app_id:
+            return r
+    raise SystemExit('unknown reciter %r' % app_id)
+
+
+def already_done(app_id):
+    """Surahs the repository already has, from index.json."""
+    path = os.path.join(ROOT, 'index.json')
+    if not os.path.exists(path):
+        return set()
+    try:
+        return set(json.load(open(path, encoding='utf-8')).get(app_id, []))
+    except Exception:
+        return set()
+
+
+def download(url, dest, tries=4):
+    last = None
+    for attempt in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=180) as r, open(dest, 'wb') as f:
+                shutil.copyfileobj(r, f)
+            if os.path.getsize(dest) < 20000:
+                raise IOError('short file %d bytes' % os.path.getsize(dest))
+            return hashlib.sha256(open(dest, 'rb').read()).hexdigest()
+        except Exception as e:
+            last = e
+            time.sleep(2 ** attempt * 3)
+    raise IOError('download failed: %s (%s)' % (url, last))
+
+
+def align(mp3, surah, workdir, tries=3):
+    last = None
+    for attempt in range(tries):
+        try:
+            proc = subprocess.run(
+                ['quran-word-align', 'file', mp3, str(surah), '--format', 'json'],
+                cwd=workdir, capture_output=True, text=True, timeout=3600)
+            produced = None
+            for name in ('%03d.json' % surah, '%d.json' % surah):
+                cand = os.path.join(workdir, 'aligned', name)
+                if os.path.exists(cand):
+                    produced = cand
+                    break
+            if produced:
+                data = json.load(open(produced, encoding='utf-8'))
+                if not isinstance(data, dict) or not data:
+                    raise IOError('empty alignment')
+                return data
+            last = (proc.stderr or proc.stdout or '')[-400:]
+        except Exception as e:
+            last = str(e)
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError('align failed for surah %d: %s' % (surah, last))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--reciter', required=True)
+    ap.add_argument('--surahs', default='')
+    ap.add_argument('--out', default=os.path.join(ROOT, 'out'))
+    args = ap.parse_args()
+
+    rec = load_reciter(args.reciter)
+    out_dir = os.path.join(args.out, rec['app_id'])
+    os.makedirs(out_dir, exist_ok=True)
+    done = already_done(rec['app_id'])
+    wanted = [int(x) for x in args.surahs.split(',') if x.strip()] or list(range(1, 115))
+    todo = [s for s in wanted
+            if s not in done and not os.path.exists(os.path.join(out_dir, '%03d.json' % s))]
+    print('%s: %d wanted, %d already present, %d to do' % (rec['app_id'], len(wanted), len(wanted) - len(todo), len(todo)), flush=True)
+
+    hashes, failures = {}, []
+    if os.path.exists(os.path.join(out_dir, 'audio.sha256.json')):
+        hashes = json.load(open(os.path.join(out_dir, 'audio.sha256.json'), encoding='utf-8'))
+    for i, surah in enumerate(todo, 1):
+        work = tempfile.mkdtemp(prefix='align-')
+        mp3 = os.path.join(work, '%03d.mp3' % surah)
+        try:
+            digest = download(AUDIO % (rec['slug'], surah), mp3)
+            data = align(mp3, surah, work)
+            with open(os.path.join(out_dir, '%03d.json' % surah), 'w', encoding='utf-8') as f:
+                json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+            hashes['%03d' % surah] = digest
+            print('[%d/%d] %s surah %d ok (%d ayahs)' % (i, len(todo), rec['app_id'], surah, len(data)), flush=True)
+        except Exception as e:
+            failures.append({'surah': surah, 'error': str(e)[:300]})
+            print('[%d/%d] %s surah %d FAILED: %s' % (i, len(todo), rec['app_id'], surah, e), flush=True)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        json.dump(hashes, open(os.path.join(out_dir, 'audio.sha256.json'), 'w'), indent=1, sort_keys=True)
+
+    json.dump(failures, open(os.path.join(out_dir, 'failures.json'), 'w'), ensure_ascii=False, indent=1)
+    print('%s: %d ok, %d failed' % (rec['app_id'], len(hashes), len(failures)), flush=True)
+    if not todo:
+        return 0
+    return 0 if len(failures) < len(todo) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
