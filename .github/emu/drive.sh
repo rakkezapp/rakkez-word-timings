@@ -38,6 +38,41 @@ case "$SCENARIO" in
     adb shell input swipe 540 1800 540 700 300; wait 2
     shot 07-stats-bottom
     ;;
+  reader)
+    wait 4; tapf 610 925; wait 3
+    tapf 500 450; wait 3; shot r1-after-card-tap
+    adb shell input swipe 540 1500 540 800 250; wait 1
+    tapf 500 400; wait 2; shot r2-ayah-tap
+    tapf 500 560; wait 2; shot r3-tafsir
+    ;;
+  adhkar)
+    wait 4; tapf 610 925; wait 3
+    tapf 830 212; wait 3; shot a1-adhkar
+    tapf 500 212; wait 3; shot a2-wird
+    ;;
+  onboarding)
+    adb shell pm clear com.rakkez.app; wait 2
+    adb shell am start -n com.rakkez.app/.MainActivity; wait 6; shot o1-first
+    wait 5; shot o2-second
+    wait 6; shot o3-third
+    ;;
+  downloads)
+    wait 4; tapf 610 925; wait 3
+    tapf 500 790; wait 3; shot d1-start
+    wait 5; shot d2-progress
+    tapf 500 790; wait 2; shot d3-cancel
+    ;;
+  offline)
+    adb shell svc wifi disable; adb shell svc data disable; wait 2
+    tapf 610 925; wait 4; shot f1-quran-offline
+    tapf 500 660; wait 6; shot f2-play-offline
+    adb shell svc wifi enable; adb shell svc data enable
+    ;;
+  background)
+    wait 4; tapf 610 925; wait 3; tapf 500 660; wait 6
+    adb shell input keyevent KEYCODE_HOME; wait 3; shot b1-home
+    adb shell cmd statusbar expand-notifications; wait 2; shot b2-notification
+    ;;
   *)
     echo "unknown scenario $SCENARIO" >&2
     exit 2
