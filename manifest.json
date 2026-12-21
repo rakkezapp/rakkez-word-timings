@@ -1,4 +1,8 @@
 {
+ "*": {
+  "audio_sha256": {},
+  "surahs": 0
+ },
  "abdullah-kamel": {
   "audio_sha256": {
    "001": "72220d6ce3dd4377facb1cc6ec3bce589f99791d1e2ab037b31e14d86657174c",
