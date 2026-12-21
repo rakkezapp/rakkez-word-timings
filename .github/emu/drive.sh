@@ -10,7 +10,7 @@ SIZE=$(adb shell wm size | tail -1 | sed 's/.*: //' | tr -d '\r')
 W=${SIZE%x*}; H=${SIZE#*x}
 echo "screen ${W}x${H} scenario ${SCENARIO}" | tee "$OUT/meta.txt"
 
-shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "shot $1"; }
+shot() { timeout 30 adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; echo "shot $1 $(stat -c%s "$OUT/$1.png" 2>/dev/null || echo 0) bytes"; }
 tapf() { local x=$(( ${1%.*} * W / 1000 )) y=$(( ${2%.*} * H / 1000 )); adb shell input tap "$x" "$y"; echo "tap $1,$2 -> $x,$y"; }
 burst() { local n=${2:-10} i=0; while [ "$i" -lt "$n" ]; do shot "$1-f$i"; sleep 0.15; i=$((i+1)); done; }
 wait() { sleep "$1"; }

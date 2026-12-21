@@ -43,9 +43,17 @@ jobs:
             adb install -r "$(ls ./*.apk | head -1)"
             adb logcat -c
             adb shell am start -n com.rakkez.app/.MainActivity
+            set +e
             OUT=out bash .github/emu/drive.sh "${{ inputs.scenario }}"
-            adb logcat -d > out/logcat.txt || true
-            adb shell run-as com.rakkez.app cat files/playback-diag.txt > out/playback-diag.txt 2>/dev/null || true
+            # adb drops the emulator connection under load; every adb call after the screenshots is
+            # bounded, because one blocking call (logcat -d sat on "waiting for device" for 57
+            # minutes) took the whole job to its timeout and the screenshots never came back.
+            adb reconnect offline >/dev/null 2>&1
+            timeout 20 adb wait-for-device
+            timeout 90 adb logcat -d > out/logcat.txt 2>&1
+            timeout 30 adb shell run-as com.rakkez.app cat files/playback-diag.txt > out/playback-diag.txt 2>/dev/null
+            echo "post-capture done: $(ls -l out | wc -l) files"
+            exit 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
