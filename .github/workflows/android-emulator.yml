@@ -37,15 +37,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -camera-back none -camera-front none -memory 3072 -gpu swiftshader_indirect
           script: |
-            set -x
-            timeout 300 adb wait-for-device
-            for i in $(seq 1 60); do
-              BOOT=$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-              echo "boot check $i: [$BOOT]"
-              [ "$BOOT" = "1" ] && break
-              sleep 5
-            done
-            timeout 30 adb shell getprop ro.build.version.release
+            bash .github/emu/boot.sh
             adb shell settings put global window_animation_scale 1
             adb shell settings put global transition_animation_scale 1
             adb shell settings put global animator_duration_scale 1
