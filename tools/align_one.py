@@ -11,8 +11,12 @@ only the missing surahs are done again.
 import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-AUDIO = 'https://cdn.mp3quran.net/audio/%s/r1/%03d.mp3'
+AUDIO = 'https://cdn.mp3quran.net/audio/%s/%s/%03d.mp3'
 UA = {'User-Agent': 'rakkez-align/1.0 (+https://rakkez.app)'}
+
+
+def audio_path(rec):
+    return rec.get('r') or 'r1'
 
 
 def load_reciter(app_id):
@@ -97,7 +101,7 @@ def main():
         work = tempfile.mkdtemp(prefix='align-')
         mp3 = os.path.join(work, '%03d.mp3' % surah)
         try:
-            digest = download(AUDIO % (rec['slug'], surah), mp3)
+            digest = download(AUDIO % (rec['slug'], audio_path(rec), surah), mp3)
             data = align(mp3, surah, work)
             with open(os.path.join(out_dir, '%03d.json' % surah), 'w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
