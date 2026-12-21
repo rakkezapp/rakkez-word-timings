@@ -22,6 +22,22 @@ case "$SCENARIO" in
     wait 10; shot 03-after26
     adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' > "$OUT/focus.txt" || true
     ;;
+  verify)
+    # Bottom-space check with real touch input: Android treats adb taps as real input, which the page's
+    # own player needs before it will start audio.
+    wait 6;  shot 01-boot
+    tapf 610 925; wait 3; shot 02-quran
+    tapf 500 660; wait 6; shot 03-after-play
+    tapf 831 925; wait 3; shot 04-settings-top
+    adb shell input swipe 540 1800 540 700 300; wait 1
+    adb shell input swipe 540 1800 540 700 300; wait 1
+    adb shell input swipe 540 1800 540 700 300; wait 2
+    shot 05-settings-bottom
+    tapf 390 925; wait 3; shot 06-stats
+    adb shell input swipe 540 1800 540 700 300; wait 1
+    adb shell input swipe 540 1800 540 700 300; wait 2
+    shot 07-stats-bottom
+    ;;
   *)
     echo "unknown scenario $SCENARIO" >&2
     exit 2
