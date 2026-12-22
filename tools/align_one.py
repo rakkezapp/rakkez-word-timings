@@ -60,13 +60,14 @@ def download(url, dest, tries=4):
     raise IOError('download failed: %s (%s)' % (url, last))
 
 
-def align(mp3, surah, workdir, tries=3):
+def align(mp3, surah, workdir, tries=3, from_ayah=0):
     last = None
+    cmd = ['quran-word-align', 'file', mp3, str(surah), '--format', 'json']
+    if from_ayah:
+        cmd += ['--from-ayah', str(from_ayah)]
     for attempt in range(tries):
         try:
-            proc = subprocess.run(
-                ['quran-word-align', 'file', mp3, str(surah), '--format', 'json'],
-                cwd=workdir, capture_output=True, text=True, timeout=3600)
+            proc = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, timeout=3600)
             produced = None
             for name in ('%03d.json' % surah, '%d.json' % surah):
                 cand = os.path.join(workdir, 'aligned', name)
@@ -90,6 +91,8 @@ def main():
     ap.add_argument('--reciter', required=True)
     ap.add_argument('--surahs', default='')
     ap.add_argument('--out', default=os.path.join(ROOT, 'out'))
+    ap.add_argument('--from-ayah', type=int, default=0,
+                    help='align from this ayah on and merge the result over the committed file')
     args = ap.parse_args()
 
     rec = load_reciter(args.reciter)
@@ -111,7 +114,16 @@ def main():
         mp3 = os.path.join(work, '%03d.mp3' % surah)
         try:
             digest = download(audio_url(rec, surah), mp3)
-            data = align(mp3, surah, work)
+            data = align(mp3, surah, work, from_ayah=args.from_ayah)
+            if args.from_ayah:
+                base_path = os.path.join(ROOT, 'timings', rec['app_id'], '%03d.json' % surah)
+                if os.path.exists(base_path):
+                    base = json.load(open(base_path, encoding='utf-8'))
+                    kept = {k: v for k, v in base.items() if int(k) < args.from_ayah}
+                    new = {k: v for k, v in data.items() if int(k) >= args.from_ayah}
+                    print('%s surah %d: kept %d ayahs, replaced %d' % (
+                        rec['app_id'], surah, len(kept), len(new)), flush=True)
+                    data = dict(kept, **new)
             with open(os.path.join(out_dir, '%03d.json' % surah), 'w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
             hashes['%03d' % surah] = digest

@@ -11,6 +11,10 @@ on:
         description: 'comma-separated surah numbers (empty = all 114)'
         required: false
         default: ''
+      from_ayah:
+        description: 'align from this ayah on and merge over the committed file (empty = whole surah)'
+        required: false
+        default: ''
   schedule:
     - cron: '0 3 * * 1'
 
@@ -78,7 +82,12 @@ jobs:
           pip install --quiet quran-word-align
           quran-word-align --help > /dev/null
       - name: align
-        run: python tools/align_one.py --reciter "${{ matrix.app_id }}" --surahs "${{ github.event.inputs.surahs }}"
+        run: |
+          EXTRA=""
+          if [ -n "$FROM" ]; then EXTRA="--from-ayah $FROM"; fi
+          python tools/align_one.py --reciter "${{ matrix.app_id }}" --surahs "${{ github.event.inputs.surahs }}" $EXTRA
+        env:
+          FROM: ${{ github.event.inputs.from_ayah }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
