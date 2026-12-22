@@ -19,6 +19,13 @@ def audio_path(rec):
     return rec.get('r') or 'r1'
 
 
+def audio_url(rec, surah):
+    """The exact file the app streams: a full server template wins over the mp3quran slug."""
+    if rec.get('server'):
+        return rec['server'] + '%03d.mp3' % surah
+    return AUDIO % (rec['slug'], audio_path(rec), surah)
+
+
 def load_reciter(app_id):
     for r in json.load(open(os.path.join(ROOT, 'reciters.json'), encoding='utf-8')):
         if r['app_id'] == app_id:
@@ -89,7 +96,8 @@ def main():
     out_dir = os.path.join(args.out, rec['app_id'])
     os.makedirs(out_dir, exist_ok=True)
     done = already_done(rec['app_id'])
-    wanted = [int(x) for x in args.surahs.split(',') if x.strip()] or list(range(1, 115))
+    wanted = ([int(x) for x in args.surahs.split(',') if x.strip()]
+              or list(rec.get('surahs') or range(1, 115)))
     todo = [s for s in wanted
             if s not in done and not os.path.exists(os.path.join(out_dir, '%03d.json' % s))]
     print('%s: %d wanted, %d already present, %d to do' % (rec['app_id'], len(wanted), len(wanted) - len(todo), len(todo)), flush=True)
@@ -101,7 +109,7 @@ def main():
         work = tempfile.mkdtemp(prefix='align-')
         mp3 = os.path.join(work, '%03d.mp3' % surah)
         try:
-            digest = download(AUDIO % (rec['slug'], audio_path(rec), surah), mp3)
+            digest = download(audio_url(rec, surah), mp3)
             data = align(mp3, surah, work)
             with open(os.path.join(out_dir, '%03d.json' % surah), 'w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

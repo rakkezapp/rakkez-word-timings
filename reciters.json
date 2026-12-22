@@ -95,5 +95,39 @@
   "mp3quran_id": 53,
   "r": "r3",
   "name_ar": "عبدالباسط عبدالصمد"
+ },
+ {
+  "app_id": "abdul-rahman-mossaad",
+  "server": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/",
+  "native": true,
+  "surahs": [
+   11,
+   15,
+   17,
+   25,
+   32,
+   49,
+   67,
+   73,
+   78,
+   87,
+   88,
+   93,
+   94,
+   95,
+   100,
+   101,
+   107,
+   112,
+   113,
+   114
+  ],
+  "name_ar": "عبدالرحمن مسعد"
+ },
+ {
+  "app_id": "muhammad-abadh",
+  "server": "https://media.way2quran.com/muhammad-abadh/hafs-an-asim/",
+  "native": true,
+  "name_ar": "محمد عبادة"
  }
 ]

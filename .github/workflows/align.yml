@@ -39,8 +39,10 @@ jobs:
           if only:
               keep = {x.strip() for x in only.split(',') if x.strip()}
               reciters = [r for r in reciters if r['app_id'] in keep]
-          # a reciter with all 114 surahs already merged does not need a runner
-          todo = [r for r in reciters if len(set(index.get(r['app_id'], []))) < 114]
+          # a reciter with every surah it actually has already merged does not need a runner
+          def need(r):
+              return set(r.get('surahs') or range(1, 115))
+          todo = [r for r in reciters if not need(r).issubset(set(index.get(r['app_id'], [])))]
           print(json.dumps({'include': todo}))
           print(len(todo), file=__import__('sys').stderr)
           PY
@@ -105,6 +107,8 @@ jobs:
           git config user.email 'align@rakkez.app'
           git add index.json manifest.json timings
           git commit -m "timings: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing new"
+          # another commit may have landed on main while the alignment jobs ran
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
           git push
       - uses: actions/upload-artifact@v4
         with:
