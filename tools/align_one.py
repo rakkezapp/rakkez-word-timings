@@ -93,6 +93,8 @@ def main():
     ap.add_argument('--out', default=os.path.join(ROOT, 'out'))
     ap.add_argument('--from-ayah', type=int, default=0,
                     help='align from this ayah on and merge the result over the committed file')
+    ap.add_argument('--cut-from-ms', type=int, default=0,
+                    help='cut the audio at this position and align only the tail (times are shifted back)')
     args = ap.parse_args()
 
     rec = load_reciter(args.reciter)
@@ -114,7 +116,18 @@ def main():
         mp3 = os.path.join(work, '%03d.mp3' % surah)
         try:
             digest = download(audio_url(rec, surah), mp3)
-            data = align(mp3, surah, work, from_ayah=args.from_ayah)
+            source, offset = mp3, 0
+            if args.cut_from_ms:
+                offset = max(0, args.cut_from_ms - 2000)
+                part = os.path.join(work, 'part.mp3')
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '%.3f' % (offset / 1000.0),
+                                '-i', mp3, '-c', 'copy', part], check=True)
+                source = part
+                print('%s surah %d: aligning from %.2fs (%s)' % (
+                    rec['app_id'], surah, offset / 1000.0, 'ayah %d' % args.from_ayah), flush=True)
+            data = align(source, surah, work, from_ayah=args.from_ayah)
+            if offset:
+                data = {k: [[w[0], w[1] + offset, w[2] + offset, w[3]] for w in v] for k, v in data.items()}
             if args.from_ayah:
                 base_path = os.path.join(ROOT, 'timings', rec['app_id'], '%03d.json' % surah)
                 if os.path.exists(base_path):

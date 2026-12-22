@@ -15,6 +15,10 @@ on:
         description: 'align from this ayah on and merge over the committed file (empty = whole surah)'
         required: false
         default: ''
+      cut_from_ms:
+        description: 'cut the audio at this position (ms) and align only the tail'
+        required: false
+        default: ''
   schedule:
     - cron: '0 3 * * 1'
 
@@ -85,9 +89,11 @@ jobs:
         run: |
           EXTRA=""
           if [ -n "$FROM" ]; then EXTRA="--from-ayah $FROM"; fi
+          if [ -n "$CUT" ]; then EXTRA="$EXTRA --cut-from-ms $CUT"; fi
           python tools/align_one.py --reciter "${{ matrix.app_id }}" --surahs "${{ github.event.inputs.surahs }}" $EXTRA
         env:
           FROM: ${{ github.event.inputs.from_ayah }}
+          CUT: ${{ github.event.inputs.cut_from_ms }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
