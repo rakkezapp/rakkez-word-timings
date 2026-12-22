@@ -42,7 +42,12 @@ jobs:
           # a reciter with every surah it actually has already merged does not need a runner
           def need(r):
               return set(r.get('surahs') or range(1, 115))
-          todo = [r for r in reciters if not need(r).issubset(set(index.get(r['app_id'], [])))]
+          surahs_in = os.environ.get('SURAHS', '').strip()
+          if surahs_in:
+              # a targeted re-run of named surahs must run even when the reciter is already merged
+              todo = reciters
+          else:
+              todo = [r for r in reciters if not need(r).issubset(set(index.get(r['app_id'], [])))]
           print(json.dumps({'include': todo}))
           print(len(todo), file=__import__('sys').stderr)
           PY
@@ -50,6 +55,7 @@ jobs:
           echo "count=$(python3 -c "import json;print(len(json.load(open('/tmp/matrix.json'))['include']))")" >> "$GITHUB_OUTPUT"
         env:
           ONLY: ${{ github.event.inputs.only }}
+          SURAHS: ${{ github.event.inputs.surahs }}
 
   align:
     needs: plan

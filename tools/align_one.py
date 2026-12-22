@@ -98,7 +98,8 @@ def main():
     done = already_done(rec['app_id'])
     wanted = ([int(x) for x in args.surahs.split(',') if x.strip()]
               or list(rec.get('surahs') or range(1, 115)))
-    todo = [s for s in wanted
+    explicit = bool(args.surahs.strip())
+    todo = wanted if explicit else [s for s in wanted
             if s not in done and not os.path.exists(os.path.join(out_dir, '%03d.json' % s))]
     print('%s: %d wanted, %d already present, %d to do' % (rec['app_id'], len(wanted), len(wanted) - len(todo), len(todo)), flush=True)
 
