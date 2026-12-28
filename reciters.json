@@ -129,5 +129,29 @@
   "server": "https://media.way2quran.com/muhammad-abadh/hafs-an-asim/",
   "native": true,
   "name_ar": "محمد عبادة"
+ },
+ {
+  "app_id": "maher-muaiqly",
+  "server": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/",
+  "mp3quran_id": 102,
+  "name_ar": "ماهر المعيقلي"
+ },
+ {
+  "app_id": "mahmoud-banna",
+  "server": "https://cdn.mp3quran.net/audio/mahmoud-banna/r1/",
+  "mp3quran_id": 121,
+  "name_ar": "محمود علي البنا"
+ },
+ {
+  "app_id": "mustafa-ismail",
+  "server": "https://cdn.mp3quran.net/audio/mustafa-ismail/r1/",
+  "mp3quran_id": 125,
+  "name_ar": "مصطفى إسماعيل"
+ },
+ {
+  "app_id": "ali-hudhaifi",
+  "server": "https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/",
+  "mp3quran_id": 74,
+  "name_ar": "علي الحذيفي"
  }
 ]

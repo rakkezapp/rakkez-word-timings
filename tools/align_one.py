@@ -26,6 +26,16 @@ def audio_url(rec, surah):
     return AUDIO % (rec['slug'], audio_path(rec), surah)
 
 
+def _dur(path):
+    """Duration of an audio file in seconds, 0 when it cannot be read."""
+    try:
+        out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                              '-of', 'csv=p=0', path], capture_output=True, text=True).stdout.strip()
+        return float(out or 0)
+    except Exception:
+        return 0.0
+
+
 def load_reciter(app_id):
     for r in json.load(open(os.path.join(ROOT, 'reciters.json'), encoding='utf-8')):
         if r['app_id'] == app_id:
@@ -114,6 +124,7 @@ def main():
     for i, surah in enumerate(todo, 1):
         work = tempfile.mkdtemp(prefix='align-')
         mp3 = os.path.join(work, '%03d.mp3' % surah)
+        _t0 = time.time()
         try:
             digest = download(audio_url(rec, surah), mp3)
             source, offset = mp3, 0
@@ -140,7 +151,9 @@ def main():
             with open(os.path.join(out_dir, '%03d.json' % surah), 'w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
             hashes['%03d' % surah] = digest
-            print('[%d/%d] %s surah %d ok (%d ayahs)' % (i, len(todo), rec['app_id'], surah, len(data)), flush=True)
+            print('[%d/%d] %s surah %d ok (%d ayahs) %.1fs audio / %.1fs compute = %.1fx realtime' % (
+                i, len(todo), rec['app_id'], surah, len(data), _dur(mp3),
+                time.time() - _t0, (_dur(mp3) / max(time.time() - _t0, 0.001))), flush=True)
         except Exception as e:
             failures.append({'surah': surah, 'error': str(e)[:300]})
             print('[%d/%d] %s surah %d FAILED: %s' % (i, len(todo), rec['app_id'], surah, e), flush=True)
